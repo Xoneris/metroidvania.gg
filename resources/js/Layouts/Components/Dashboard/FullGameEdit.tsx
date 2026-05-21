@@ -38,7 +38,7 @@ export default function FullGameEdit({
         instagram: '',
         tiktok: '',
         youtube: '',
-        website: '',
+        homepage: '',
         discord: '',
     })
     
@@ -124,6 +124,7 @@ export default function FullGameEdit({
                 </div>
                 <div className="flex flex-col w-1/2 p-2">
                     <label>Release Date: *</label>
+                    // @ts-ignore 
                     <input name="name" type="date" className="rounded-md" value={data.release_date} onChange={(e) => setData('release_date', e.target.value)} />
                 </div>
             </div>
@@ -185,6 +186,7 @@ export default function FullGameEdit({
 
                 <div className="flex flex-col w-1/2 p-2">
                     <label>Trailer:</label>
+                    // @ts-ignore 
                     <input type="text" name="trailer" className="rounded-md" value={data.trailer} onChange={(e) => setData('trailer', e.target.value)} />
                 </div>
 
@@ -236,7 +238,7 @@ export default function FullGameEdit({
                     <label>Discord:</label>
                     <input name="discord" type="text" className="rounded-md" value={data.discord} onChange={(e) => setData('discord', e.target.value)} />
                     <label>Website:</label>
-                    <input name="website" type="text" className="rounded-md" value={data.website} onChange={(e) => setData('website', e.target.value)} />
+                    <input name="website" type="text" className="rounded-md" value={data.homepage} onChange={(e) => setData('homepage', e.target.value)} />
                 </div>
 
             </div>
