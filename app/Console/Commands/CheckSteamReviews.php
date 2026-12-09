@@ -50,13 +50,13 @@ class CheckSteamReviews extends Command
             
             if ($steamAppId) {
                 
-                $external_api = "https://store.steampowered.com/appreviews/{$steamAppId}?json=1&purchase_type=all&language=all";
+                $external_api = "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/?appid={$steamAppId}&language=all";
                 $response = Http::get($external_api);
                 
                 if ($response->successful()) {
                     $data = $response->json();
                     
-                    $stream_review = $data["query_summary"] ?? 0;
+                    $stream_review = $data["response"]["query_summary"] ?? 0;
                     if ($stream_review > 0 ) {
                         Cache::put("{$game->slug}-steam-review", $stream_review, now()->addHours(4));
                     } 
