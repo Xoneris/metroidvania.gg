@@ -60,7 +60,7 @@ export default function AdComponents({
 
         try {
             // @ts-ignore
-            (window.adsbygoogle || []).push({});
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
         }
         catch (e) {
             console.log("AdSense Error: ", e)
