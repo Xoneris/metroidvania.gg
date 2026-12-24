@@ -37,13 +37,21 @@ class RefreshGoGSaleData extends Command
 
             sleep(1);
 
-            $external_api = "https://www.gog.com/games/ajax/filtered?search={$game->name}&mediaType=game";
+            // $external_api = "https://www.gog.com/games/ajax/filtered?search={$game->name}&mediaType=game";
+            $external_api = "https://catalog.gog.com/v1/catalog?query={$game->name}&countryCode=US&locale=en-US&currencyCode=USD";
             $response = Http::get($external_api);
             
             if ($response->successful()) {
                 $data = $response->json();
                 
-                $discount_percent = $data['products'][0]['price']['discountPercentage'] ?? 0;
+                // $price_base = $data['products'][0]['price']['base'];
+                // $price_final = $data['products'][0]['price']['final'];
+                // $discount_percent = $data['products'][0]['price']['discount'] ?? 0;
+
+                // $this->info("{$game->name} base price is {$price_base} and current price is {$price_final} so the current sale is {$discount_percent}");
+
+                $discount_percent = $data['products'][0]['price']['discount'] ?? 0;
+                $discount_percent = (int) substr($discount_percent, 1, -1);
                 if ($discount_percent > 0 ) {
                     Cache::put("{$game->slug}-gog-discount", $discount_percent, now()->addHours(4));
                 } 

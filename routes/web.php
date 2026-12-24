@@ -572,7 +572,8 @@ Route::get('/gog-sale', function () {
     
     return Inertia::render('GoGSale', [
         'games' => $discountedGames,
-        'title' => 'GoG games on Sale',
+        'pageTitle' => 'GoG games on Sale',
+        'pageDescription' => 'A list of Metroidvania games currently on sale on GoG.'
     ]);
 });
 
