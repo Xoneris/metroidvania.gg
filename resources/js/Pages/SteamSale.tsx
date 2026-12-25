@@ -2,6 +2,10 @@ import { Head } from '@inertiajs/react';
 import { TGameThumbnail } from '@/types';
 import GameThumbnail from '@/Components/GameThumbnails';
 import LayoutWithAdSidebars from '@/Layouts/LayoutWithAdSidebars';
+import ClientOnly from '@/Components/ClientOnly';
+import useWindowSize from '@/hooks/useWindowSize';
+import { useEffect } from 'react';
+import AdComponents from '@/Components/AdComponent';
 
 export default function SteamSale({ 
         games, 
@@ -9,9 +13,15 @@ export default function SteamSale({
         pageDescription,
     }:{
         games:TGameThumbnail[],
-        pageTitle:string
-        pageDescription:string
+        pageTitle:string,
+        pageDescription:string,
 }) {
+
+    const { width, height } = useWindowSize()
+    
+        useEffect(() => {
+            window.scrollTo(0, 0);
+        }, []);
 
     return (
         <>
@@ -44,8 +54,21 @@ export default function SteamSale({
 
                     <div className="w-full flex flex-wrap justify-around content-between">
                         {
-                            games?.sort((a,b) => (b?.steam_discount ?? 0) - (a?.steam_discount ?? 0)).map((game) => (
-                                <GameThumbnail game={game} key={game?.id}/>
+                            games?.sort((a,b) => (b?.steam_discount ?? 0) - (a?.steam_discount ?? 0)).map((game,index) => (
+                                <>
+                                    <GameThumbnail game={game} key={game?.id}/>
+                                    <ClientOnly>
+                                        {
+                                            (index+1) % 10 === 0
+                                            ? width > 967
+                                                ? null
+                                                : width > 807
+                                                    ? <AdComponents dataAdSlot="8604046928" adWidth="728px" adHeight="90px" />
+                                                    : <AdComponents dataAdSlot="6692199453" adWidth="320px" adHeight="100px" />
+                                            : null
+                                        }
+                                    </ClientOnly>
+                                </>
                             ))
                         }
                     </div>

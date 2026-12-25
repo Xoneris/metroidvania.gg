@@ -112,12 +112,29 @@ export default function ({games}:{games:TGameThumbnail[]}) {
                         <hr className="bg-black w-full h-[2px]"/>
                         <div className="flex flex-wrap justify-around p-2">
                             {
-                                games.filter((game) => game.name[0] === letter).map(game => (
-                                    <GameThumbnail game={game} key={game.id} noThumbnail={noThumbnail}/>
+                                games.filter((game) => game.name[0] === letter).map((game,index) => (
+                                    <>
+                                        <GameThumbnail game={game} key={game.id} noThumbnail={noThumbnail}/>
+                                        {
+                                            games.filter(game => game.name[0] === letter).length > 10
+                                            ? <ClientOnly>
+                                                {
+                                                    (index+1) % 10 === 0
+                                                    ? width > 967
+                                                        ? null
+                                                        : width > 807
+                                                            ? <AdComponents dataAdSlot="8604046928" adWidth="728px" adHeight="90px" />
+                                                            : <AdComponents dataAdSlot="6692199453" adWidth="320px" adHeight="100px" />
+                                                    : null
+                                                }
+                                            </ClientOnly>
+                                            : null
+                                        }
+                                    </>
                                 ))
                             }
                         </div>
-                        <ClientOnly>
+                        {/* <ClientOnly>
                             {
                                 (index+1) % 3 === 0
                                 ? width > 967
@@ -127,7 +144,7 @@ export default function ({games}:{games:TGameThumbnail[]}) {
                                         : <AdComponents dataAdSlot="6692199453" adWidth="320px" adHeight="100px" />
                                 : null
                             }
-                        </ClientOnly>
+                        </ClientOnly> */}
                     </>    
                 )}
 

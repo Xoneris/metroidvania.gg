@@ -3,8 +3,18 @@ import { GameData } from '@/types';
 import LayoutWithAdSidebars from '@/Layouts/LayoutWithAdSidebars';
 import { replaceMonthWithName } from "@/Utils/replaceMonthWithName";
 import GameThumbnail from '@/Components/GameThumbnails';
+import ClientOnly from '@/Components/ClientOnly';
+import AdComponents from '@/Components/AdComponent';
+import { useEffect } from 'react';
+import useWindowSize from '@/hooks/useWindowSize';
 
 export default function MostWanted({ games }:{games:GameData[]}) {
+
+    const { width, height } = useWindowSize()
+
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
 
     return (
         <>
@@ -35,16 +45,32 @@ export default function MostWanted({ games }:{games:GameData[]}) {
                         {
                             games.sort((a,b) => (b.followers ?? 0) - (a.followers ?? 0)).map((game,index) => (
 
-                                <div className="flex w-full xl:w-1/2 items-center justify-center grow py-2 gap-2">
-                                    <p className="text-2xl w-[40px]">{index+1}.)</p>
-                                    <GameThumbnail game={game} key={game.id} noReleaseDateBox={true}/>
-                                    <div className="hidden md:flex flex-col grow">
-                                        <h2 className="text-2xl ">{game.name}</h2>
-                                        <p>Developer: {game.developer}</p>
-                                        <p>Release date: {game.release_date ? replaceMonthWithName(game.release_date) : game.release_window}</p>
-                                        <p>Has demo: {game.demo === 1 ? "Yes" : "No"}</p>
+                                <>
+                                    <div className="flex w-full xl:w-1/2 items-center justify-center grow py-2 gap-2">
+                                        <p className="text-2xl w-[40px]">{index+1}.)</p>
+                                        <GameThumbnail game={game} key={game.id} noReleaseDateBox={true}/>
+                                        <div className="hidden md:flex flex-col grow">
+                                            <h2 className="text-2xl ">{game.name}</h2>
+                                            <p>Developer: {game.developer}</p>
+                                            <p>Release date: {game.release_date ? replaceMonthWithName(game.release_date) : game.release_window}</p>
+                                            <p>Has demo: {game.demo === 1 ? "Yes" : "No"}</p>
+                                        </div>
                                     </div>
-                                </div>
+                                    {
+                                        (index+1) % 10 === 0
+                                        ? width > 967
+                                            ? null
+                                            : width > 807
+                                                ? <ClientOnly>
+                                                    <AdComponents dataAdSlot="8604046928" adWidth="728px" adHeight="90px" />
+                                                </ClientOnly>
+                                                : <ClientOnly>
+                                                    <AdComponents dataAdSlot="6692199453" adWidth="320px" adHeight="100px" />
+                                                </ClientOnly>
+                                        : null
+                                    
+                                    }
+                                </>
                             ))
                         }
                     </div>
