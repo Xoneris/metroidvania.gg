@@ -147,12 +147,33 @@ Route::get('/', function (Request $request, NewsFeedService $news) {
         $game->steam_discount = $discount;
     }
     
-    $discountedGames = $releasedGames->filter(function ($game) {
+    $discountedSteamGames = $releasedGames->filter(function ($game) {
         return $game->steam_discount > 0;
     })
         ->skip(0)
         ->take(5)
         ->values();
+
+    #5 random games on (GoG) sale
+    $releasedGames = Games::select('id','name','slug','release_date','release_window','early_access')
+        ->where('release_date', '<=', $today)
+        ->where('gog', '!=', '')
+        ->inRandomOrder() 
+        ->get();
+
+    foreach ($releasedGames as $game) {
+        $discount = Cache::get("{$game->slug}-gog-discount", 0);
+        $game->gog_discount = $discount;
+    }
+    
+    $discountedGoGGames = $releasedGames->filter(function ($game) {
+        return $game->gog_discount > 0;
+    })
+        ->skip(0)
+        ->take(5)
+        ->values();
+
+        
 
     #5 random Games with high review scores
     $highlyRatedGames = [];
@@ -240,7 +261,8 @@ Route::get('/', function (Request $request, NewsFeedService $news) {
         'newsFeed' => $newsfeed,
         'upcomingGames' => $upcomingGames,
         'recentlyReleased' => $recentlyReleased,
-        'steamSale' => $discountedGames,
+        'steamSale' => $discountedSteamGames,
+        'gogSale' => $discountedGoGGames,
         'highlyRatedGames' => $highlyRatedGames,
         'gamesWithDemos' => $gamesWithDemos,
         'earlyAccessGames' => $earlyAccessGames,

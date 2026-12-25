@@ -13,7 +13,8 @@ export default function Home(
         newsFeed,
         upcomingGames,
         recentlyReleased,
-        steamSale, 
+        steamSale,
+        gogSale, 
         highlyRatedGames,
         gamesWithDemos,
         earlyAccessGames,
@@ -28,6 +29,7 @@ export default function Home(
         upcomingGames: TGameThumbnail[],
         recentlyReleased: TGameThumbnail[],
         steamSale: TGameThumbnail[],
+        gogSale: TGameThumbnail[],
         highlyRatedGames: TGameThumbnail[], 
         gamesWithDemos: TGameThumbnail[],
         earlyAccessGames: TGameThumbnail[],  
@@ -114,6 +116,12 @@ export default function Home(
                         </ClientOnly>
 
                         <HomePageSection 
+                            title="GoG Games on Sale"
+                            games={gogSale}
+                            viewAll={"/gog-sale"}
+                        />
+
+                        <HomePageSection 
                             title="Highly Rated Games"
                             games={highlyRatedGames}
                             viewAll={"/steam-reviews"}
@@ -123,12 +131,6 @@ export default function Home(
                             title="Games with Demos"
                             games={gamesWithDemos}
                             viewAll={"/Demos"}
-                        />
-
-                        <HomePageSection 
-                            title="In Early Access"
-                            games={earlyAccessGames}
-                            viewAll={"/EarlyAccess"}
                         />
 
                         <ClientOnly>
@@ -141,6 +143,12 @@ export default function Home(
                                 : <AdComponents dataAdSlot="2384332553" adWidth="320px" adHeight="100px"/>
                             }
                         </ClientOnly>
+
+                        <HomePageSection 
+                            title="In Early Access"
+                            games={earlyAccessGames}
+                            viewAll={"/EarlyAccess"}
+                        />
 
                         <HomePageSection 
                             title="Upcoming Kickstarters"
@@ -154,12 +162,6 @@ export default function Home(
                             viewAll={"/2026"}
                         />
 
-                        {/* <HomePageSection 
-                            title="Releasing in 2027"
-                            games={releasingIn2027}
-                            viewAll={"/2027"}
-                        /> */}
-
                         <ClientOnly>
                             {
                                 // width > 1000
@@ -170,6 +172,12 @@ export default function Home(
                                 : <AdComponents dataAdSlot="2384332553" adWidth="320px" adHeight="100px"/>
                             }
                         </ClientOnly>
+
+                        <HomePageSection 
+                            title="Releasing in 2027"
+                            games={releasingIn2027}
+                            viewAll={"/2027"}
+                        />
 
                         <HomePageSection 
                             title="Releasing in TBD"
