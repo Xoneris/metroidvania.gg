@@ -5,12 +5,14 @@ import { useEffect, useState } from 'react';
 
 export default function GameThumbnail ({
         game, 
-        noThumbnail = false, 
+        noThumbnail = false,
+        noReleaseDateBox = false,
         reviewScore
     }:{
         game:TGameThumbnail, 
-        noThumbnail?:boolean, 
-        reviewScore?: string
+        noThumbnail?:boolean,
+        noReleaseDateBox?:boolean, 
+        reviewScore?: string,
     }) {
 
     const { url } = usePage()
@@ -46,17 +48,22 @@ export default function GameThumbnail ({
                             className="rounded-2xl w-full h-full bg-[#ccc]"
                         />
 
-                        <div className="absolute bottom-1 left-1 p-1 border rounded-md text-white border-black bg-black bg-opacity-80 transition-all group-hover:text-mainOrange flex flex-col">
-                            <span className='text-xs'>Release date:</span>
-                            <span className='text-sm'>
+                        {
+                            noReleaseDateBox === false
+                            ? <div className="absolute bottom-1 left-1 p-1 border rounded-md text-white border-black bg-black bg-opacity-80 transition-all group-hover:text-mainOrange flex flex-col">
+                                <span className='text-xs'>Release date:</span>
+                                <span className='text-sm'>
 
-                            {
-                                game.release_date === '' || game.release_date === null
-                                ? game.release_window
-                                : replaceMonthWithName(game.release_date)
-                            }
-                            </span>
-                        </div>
+                                {
+                                    game.release_date === '' || game.release_date === null
+                                    ? game.release_window
+                                    : replaceMonthWithName(game.release_date)
+                                }
+                                </span>
+                            </div>
+                            : null
+                        }
+                        
                         {
                             game.early_access === true || game.early_access === 1 
                                 ? <span className="absolute top-1 right-1 p-1 border rounded-md text-white border-black transition-all bg-black bg-opacity-80 group-hover:text-mainOrange">In Early Access</span> 

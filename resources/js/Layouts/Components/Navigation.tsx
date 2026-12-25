@@ -22,6 +22,7 @@ export default function Navigation() {
                     currentUrl={url}
                     dropdownItems={[
                         {destination: "/coming-soon", name: "Coming Soon"},
+                        {destination: "/most-wanted", name: "Most Wanted"},
                         {destination: "/2026", name: "2026"},
                         {destination: "/2027", name: "2027"},
                         {destination: "/TBD", name: "TBD"},

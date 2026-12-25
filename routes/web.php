@@ -173,7 +173,29 @@ Route::get('/', function (Request $request, NewsFeedService $news) {
         ->take(5)
         ->values();
 
-        
+    #5 randomly selected games from the Top 10 most Wanted games
+    $mostWantedGames = [];
+
+    $allGames = Games::select('id','name','slug','developer','demo','release_date','release_window','steam')
+        ->where('release_date', '>', $today)
+        ->orWhere('release_window', '!=', '')
+        ->get();
+
+    foreach ($allGames as $game) {
+
+        $followers = Cache::get("{$game->slug}-follower-count", 0);
+
+        if ($followers > 0) {
+            
+            $game->followers = $followers;
+            $mostWantedGames[] = $game;
+        }
+    }
+
+    usort($mostWantedGames, fn ($a, $b) => $b->followers <=> $a->followers);
+    $topTenMostWanted = array_slice($mostWantedGames, 0, 10);
+    shuffle($topTenMostWanted);
+    $randomFiveFromTopTenMostWanted = array_slice($topTenMostWanted, 0, 5);
 
     #5 random Games with high review scores
     $highlyRatedGames = [];
@@ -240,6 +262,15 @@ Route::get('/', function (Request $request, NewsFeedService $news) {
         ->inRandomOrder() 
         ->get();
 
+    #5 random Games releasing in 2028.
+    $gamesReleasing2028 = Games::select('id','name','slug','release_date','release_window','early_access')
+        ->where('release_window', 'LIKE', '%2028%')
+        ->orWhereBetween('release_date', ['2028-01-01','2028-12-31'])
+        ->skip(0)
+        ->take(5)
+        ->inRandomOrder() 
+        ->get();
+
     #5 random Games releasing in TBD.
     $gamesReleasingTBD = Games::select('id','name','slug','release_date','release_window','early_access')
         ->where('release_window', 'TBD')
@@ -263,6 +294,7 @@ Route::get('/', function (Request $request, NewsFeedService $news) {
         'recentlyReleased' => $recentlyReleased,
         'steamSale' => $discountedSteamGames,
         'gogSale' => $discountedGoGGames,
+        'mostWanted' => $randomFiveFromTopTenMostWanted,
         'highlyRatedGames' => $highlyRatedGames,
         'gamesWithDemos' => $gamesWithDemos,
         'earlyAccessGames' => $earlyAccessGames,
@@ -603,7 +635,7 @@ Route::get('/most-wanted', function () {
 
     $today = date("Y-m-d");
 
-    $games = [];
+    $mostWantedGames = [];
 
     $allGames = Games::select('id','name','slug','developer','demo','release_date','release_window','steam')
         ->where('release_date', '>', $today)
@@ -617,13 +649,13 @@ Route::get('/most-wanted', function () {
         if ($followers > 0) {
             
             $game->followers = $followers;
-            $games[] = $game;
+            $mostWantedGames[] = $game;
             
         }
     }   
 
     return Inertia::render('MostWanted', [
-        'games' => $games,
+        'games' => $mostWantedGames,
     ]);
 });
 

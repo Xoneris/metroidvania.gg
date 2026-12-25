@@ -36,9 +36,7 @@ export default function MobileNav() {
                     <Link href={"/"}>Home</Link>
                     </div> */}
 
-                <div className="flex flex-col items-start gap-2 p-4">
-
-                    
+                <div className="flex flex-col items-start gap-2 p-4 mb-28">
 
                     <MobileNavLink 
                         currentUrl={url}
@@ -54,6 +52,12 @@ export default function MobileNav() {
                             currentUrl={url}
                             destination={"/coming-soon"}
                             name={"Coming Soon"}
+                        />
+
+                        <MobileNavLink 
+                            currentUrl={url}
+                            destination={"/most-wanted"}
+                            name={"Most Wanted"}
                         />
                         
                         {/* <MobileNavLink 
@@ -87,6 +91,7 @@ export default function MobileNav() {
                             destination={"/UpcomingKickstarters"}
                             name={"Upcoming Kickstarters"}
                         />
+                        <span className="w-10 -ml-4 border-b"></span>
                     </div>
 
                     <MobileNavLink 
@@ -103,6 +108,7 @@ export default function MobileNav() {
                     <p className="w-full">Platforms</p>
 
                     <div className="flex flex-col gap-2 w-full pl-4 border-l">
+
                         <MobileNavLink 
                             currentUrl={url}
                             destination={"/Steam"}
@@ -133,6 +139,7 @@ export default function MobileNav() {
                             destination={"/Nintendo"}
                             name={"Nintendo"}
                         />
+                        <span className="w-10 -ml-4 border-b"></span>
                     </div>
                     <MobileNavLink 
                         currentUrl={url}
@@ -151,6 +158,7 @@ export default function MobileNav() {
                             destination={"/gog-sale"}
                             name={"GoG"}
                         />
+                        <span className="w-10 -ml-4 border-b"></span>
                     </div>
 
                 </div>
