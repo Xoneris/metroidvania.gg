@@ -79,21 +79,21 @@ export default function SinglePage({
                                             : null
                                     }
                                     {
-                                        (index+1) % 16 === 0 && width > 808 && width < 1196
+                                        (index+1) % 16 === 0 && width > 808 && width < 1229
                                             ? <ClientOnly>
                                                 <AdComponents dataAdSlot="8604046928" adWidth="728px" adHeight="90px" />
                                             </ClientOnly>
                                             : null
                                     }
                                     {
-                                        (index+1) % 18 === 0 && width > 1197 && width < 1685
+                                        (index+1) % 18 === 0 && width > 1228 && width < 1751
                                             ? <ClientOnly>
                                                 <AdComponents dataAdSlot="8604046928" adWidth="728px" adHeight="90px" />
                                             </ClientOnly>
                                             : null
                                     }
                                     {
-                                        (index+1) % 24 === 0 && width > 1686
+                                        (index+1) % 24 === 0 && width > 1750
                                             ? <ClientOnly>
                                                 <AdComponents dataAdSlot="8604046928" adWidth="728px" adHeight="90px" />
                                             </ClientOnly>

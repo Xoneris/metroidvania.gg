@@ -70,7 +70,7 @@ export default function AdComponents({
 
     return (
 
-        <div className="relative my-4 flex justify-center items-center w-full grow" style={{minWidth: adWidth, minHeight: adHeight}}>
+        <div className={`relative ${adHeight === "600px" ? "m-4 w-[calc(100%-32px)]" : "my-4 w-full" } flex justify-center items-center grow`} style={{minWidth: adWidth, minHeight: adHeight}}>
 
             {
                 // managedContent.media !== ""
