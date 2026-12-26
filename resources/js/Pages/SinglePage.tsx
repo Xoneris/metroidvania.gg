@@ -63,17 +63,44 @@ export default function SinglePage({
                         ? games.map((game,index) => (
                             <>
                                 <GameThumbnail game={game} key={game.id}/>
-                                <ClientOnly>
+                                
                                     {
-                                        (index+1) % 10 === 0
-                                        ? width > 967
-                                            ? null
-                                            : width > 807
-                                                ? <AdComponents dataAdSlot="8604046928" adWidth="728px" adHeight="90px" />
-                                                : <AdComponents dataAdSlot="6692199453" adWidth="320px" adHeight="100px" />
+                                        (index+1) % 10 === 0 && width < 704
+                                        ? <ClientOnly>
+                                            <AdComponents dataAdSlot="6692199453" adWidth="320px" adHeight="100px" />
+                                        </ClientOnly>
                                         : null
                                     }
-                                </ClientOnly>
+                                    {
+                                        (index+1) % 16 === 0 && width > 704 && width < 808
+                                            ? <ClientOnly>
+                                                <AdComponents dataAdSlot="6692199453" adWidth="320px" adHeight="100px" />
+                                            </ClientOnly>
+                                            : null
+                                    }
+                                    {
+                                        (index+1) % 16 === 0 && width > 808 && width < 1196
+                                            ? <ClientOnly>
+                                                <AdComponents dataAdSlot="8604046928" adWidth="728px" adHeight="90px" />
+                                            </ClientOnly>
+                                            : null
+                                    }
+                                    {
+                                        (index+1) % 18 === 0 && width > 1197 && width < 1685
+                                            ? <ClientOnly>
+                                                <AdComponents dataAdSlot="8604046928" adWidth="728px" adHeight="90px" />
+                                            </ClientOnly>
+                                            : null
+                                    }
+                                    {
+                                        (index+1) % 24 === 0 && width > 1686
+                                            ? <ClientOnly>
+                                                <AdComponents dataAdSlot="8604046928" adWidth="728px" adHeight="90px" />
+                                            </ClientOnly>
+                                            : null
+                                    }
+                                    
+                                
                             </>
                         ))
                         : <h3 className="text-xl">Nothing here just yet</h3>
