@@ -10,13 +10,13 @@ export default function Header () {
     return (
         <header className="bg-mainDark border-b border-mainOrange text-white">
 
-            <div className="max-w-[1920px] flex justify-between bg-[#111111] p-2 text-sm text-[#999999]">
+            <div className="max-w-[1920px] flex justify-between items-center bg-[#111111] px-2 py-2.5 text-sm text-[#999999]">
                 <ClientOnly>
                     <HeaderDateDisplay />
                 </ClientOnly>
                 <p className="flex sm:hidden"></p>
 
-                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <div className="flex flex-col md:flex-row md:items-center gap-2 w-full sm:w-auto">
                     <SearchBar />
 
                     <div className="flex gap-1">

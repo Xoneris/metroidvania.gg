@@ -70,7 +70,7 @@ export default function SearchBar () {
     return (
         <div 
             ref={containerRef} 
-            className="relative w-full sm:w-36 md:w-64"
+            className="relative w-full md:w-48 lg:w-64"
             onKeyDown={(e) => { if (e.key === "Escape") setIsOpen(false) }}
         >
             <input
@@ -81,12 +81,12 @@ export default function SearchBar () {
                 placeholder="Search games..."
                 aria-label="Search games"
                 autoComplete="off"
-                className="w-full px-2 py-0 text-sm text-white bg-mainDark border border-[#999999] rounded-lg focus:border-mainOrange focus:ring-0"
+                className="w-full px-2 py-1 text-sm text-white bg-mainDark border border-[#999999] rounded-lg focus:border-mainOrange focus:ring-0"
             />
 
             {
                 isOpen && isLongEnough
-                ? <div className="absolute z-50 top-full left-0 mt-1 w-full sm:w-80 max-h-96 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#dd8500_transparent] bg-secondaryDark border border-mainOrange rounded-lg">
+                ? <div className="absolute z-50 top-full left-0 mt-1 w-full md:w-80 max-h-96 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#dd8500_transparent] bg-secondaryDark border border-mainOrange rounded-lg">
                     {
                         status === "loading"
                         ? <p className="p-2">Searching...</p>
