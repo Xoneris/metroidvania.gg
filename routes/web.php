@@ -304,7 +304,6 @@ Route::get('/', function (Request $request, NewsFeedService $news) {
         'releasingInTBD' => $gamesReleasingTBD,
         'lastAddedGames' => $lastAddedGames,
         'canLogin' => Route::has('login'),
-        // 'canRegister' => Route::has('register'),
     ]);
 });
 
