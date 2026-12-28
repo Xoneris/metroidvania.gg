@@ -2,6 +2,7 @@ import { Link } from "@inertiajs/react"
 import Logo from "../../../assets/Logo.png"
 import Navigation from "./Navigation"
 import HeaderDateDisplay from "./HeaderDateDisplay"
+import SearchBar from "./SearchBar"
 import ClientOnly from "@/Components/ClientOnly"
 
 export default function Header () {
@@ -9,21 +10,25 @@ export default function Header () {
     return (
         <header className="bg-mainDark border-b border-mainOrange text-white">
 
-            <div className="max-w-[1920px] flex justify-between bg-[#111111] p-2 text-sm text-[#999999]">
+            <div className="max-w-[1920px] flex justify-between items-center bg-[#111111] px-2 py-2.5 text-sm text-[#999999]">
                 <ClientOnly>
                     <HeaderDateDisplay />
                 </ClientOnly>
                 <p className="flex sm:hidden"></p>
 
-                <div className="flex gap-1">
-                    <p><a href="https://twitter.com/metroidvania_gg" target="_blank" className="hover:underline hover:cursor-pointer">Twitter</a> | </p>
-                    <p><a href="https://youtube.com/@metroidvaniagg" target="_blank" className="hover:underline hover:cursor-pointer">YouTube</a> | </p>
-                    <p><a href="https://discord.gg/f64tqHPZCh" target="_blank" className="hover:underline hover:cursor-pointer">Discord</a> | </p>
-                    <Link href="/SubmitGame">
-                        <p className="hover:underline hover:cursor-pointer">
-                            Submit a Game
-                        </p>
-                    </Link>
+                <div className="flex flex-col md:flex-row md:items-center gap-2 w-full sm:w-auto">
+                    <SearchBar />
+
+                    <div className="flex gap-1">
+                        <p><a href="https://twitter.com/metroidvania_gg" target="_blank" className="hover:underline hover:cursor-pointer">Twitter</a> | </p>
+                        <p><a href="https://youtube.com/@metroidvaniagg" target="_blank" className="hover:underline hover:cursor-pointer">YouTube</a> | </p>
+                        <p><a href="https://discord.gg/f64tqHPZCh" target="_blank" className="hover:underline hover:cursor-pointer">Discord</a> | </p>
+                        <Link href="/SubmitGame">
+                            <p className="hover:underline hover:cursor-pointer">
+                                Submit a Game
+                            </p>
+                        </Link>
+                    </div>
                 </div>
 
             </div>

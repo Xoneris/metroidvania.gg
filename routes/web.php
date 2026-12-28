@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use App\Services\GameSearchService;
 use App\Services\NewsFeedService;
 
 /*
@@ -554,6 +555,19 @@ Route::get('/AllGames', function () {
     return Inertia::render('AllGames', [
         'games' => $allGames
     ]);
+});
+
+Route::get('/search', function (Request $request, GameSearchService $gameSearch) {
+
+    #Used by the search bar in the header. Needs at least 3 characters.
+    $search = $request->query('q');
+    $search = is_string($search) ? trim($search) : '';
+
+    if (mb_strlen($search) < 3) {
+        return response()->json([]);
+    }
+
+    return response()->json($gameSearch->search($search));
 });
 
 Route::get('/steam-reviews', function () {
