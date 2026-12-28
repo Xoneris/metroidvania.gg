@@ -556,6 +556,27 @@ Route::get('/AllGames', function () {
     ]);
 });
 
+Route::get('/search', function (Request $request) {
+
+    #Used by the search bar in the header. Needs at least 3 characters.
+    $search = $request->query('q');
+    $search = is_string($search) ? trim($search) : '';
+
+    if (mb_strlen($search) < 3) {
+        return response()->json([]);
+    }
+
+    #Escape LIKE wildcards, so that % and _ are searched for literally.
+    $escapedSearch = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
+
+    $games = Games::select('id','name','slug')
+        ->whereRaw("name LIKE ? ESCAPE '!'", ["%{$escapedSearch}%"])
+        ->orderBy('name', 'ASC')
+        ->get();
+
+    return response()->json($games);
+});
+
 Route::get('/steam-reviews', function () {
     
     $today = date("Y-m-d");

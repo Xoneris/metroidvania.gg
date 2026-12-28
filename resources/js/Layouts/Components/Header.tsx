@@ -2,6 +2,7 @@ import { Link } from "@inertiajs/react"
 import Logo from "../../../assets/Logo.png"
 import Navigation from "./Navigation"
 import HeaderDateDisplay from "./HeaderDateDisplay"
+import SearchBar from "./SearchBar"
 import ClientOnly from "@/Components/ClientOnly"
 
 export default function Header () {
@@ -15,15 +16,19 @@ export default function Header () {
                 </ClientOnly>
                 <p className="flex sm:hidden"></p>
 
-                <div className="flex gap-1">
-                    <p><a href="https://twitter.com/metroidvania_gg" target="_blank" className="hover:underline hover:cursor-pointer">Twitter</a> | </p>
-                    <p><a href="https://youtube.com/@metroidvaniagg" target="_blank" className="hover:underline hover:cursor-pointer">YouTube</a> | </p>
-                    <p><a href="https://discord.gg/f64tqHPZCh" target="_blank" className="hover:underline hover:cursor-pointer">Discord</a> | </p>
-                    <Link href="/SubmitGame">
-                        <p className="hover:underline hover:cursor-pointer">
-                            Submit a Game
-                        </p>
-                    </Link>
+                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <SearchBar />
+
+                    <div className="flex gap-1">
+                        <p><a href="https://twitter.com/metroidvania_gg" target="_blank" className="hover:underline hover:cursor-pointer">Twitter</a> | </p>
+                        <p><a href="https://youtube.com/@metroidvaniagg" target="_blank" className="hover:underline hover:cursor-pointer">YouTube</a> | </p>
+                        <p><a href="https://discord.gg/f64tqHPZCh" target="_blank" className="hover:underline hover:cursor-pointer">Discord</a> | </p>
+                        <Link href="/SubmitGame">
+                            <p className="hover:underline hover:cursor-pointer">
+                                Submit a Game
+                            </p>
+                        </Link>
+                    </div>
                 </div>
 
             </div>
