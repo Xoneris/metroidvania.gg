@@ -81,12 +81,12 @@ export default function SearchBar () {
                 placeholder="Search games..."
                 aria-label="Search games"
                 autoComplete="off"
-                className="w-full px-2 py-0 text-sm text-white bg-mainDark border border-[#999999] focus:border-mainOrange focus:ring-0"
+                className="w-full px-2 py-0 text-sm text-white bg-mainDark border border-[#999999] rounded-lg focus:border-mainOrange focus:ring-0"
             />
 
             {
                 isOpen && isLongEnough
-                ? <div className="absolute z-50 top-full left-0 w-full sm:w-64 max-h-80 overflow-y-auto bg-secondaryDark border border-mainOrange">
+                ? <div className="absolute z-50 top-full left-0 mt-1 w-full sm:w-80 max-h-96 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#dd8500_transparent] bg-secondaryDark border border-mainOrange rounded-lg">
                     {
                         status === "loading"
                         ? <p className="p-2">Searching...</p>
@@ -99,9 +99,15 @@ export default function SearchBar () {
                                 key={game.id} 
                                 href={"/Game/" + game.slug} 
                                 onClick={handleSelect}
-                                className="block p-2 hover:text-mainOrange focus:text-mainOrange"
+                                className="flex items-center gap-2 p-2 hover:text-mainOrange focus:text-mainOrange"
                             >
-                                {game.name}
+                                <img
+                                    src={"/storage/thumbnails/" + game.slug + ".jpg"}
+                                    alt=""
+                                    loading="lazy"
+                                    className="w-24 h-[45px] shrink-0 rounded-md bg-[#ccc]"
+                                />
+                                <span>{game.name}</span>
                             </Link>
                         ))
                     }
