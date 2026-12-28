@@ -50,3 +50,5 @@ jobs:
           cd /var/www/html/metroidvania.gg
           php artisan migrate --force
           php artisan optimize
+          # Stop the SSR server so Supervisor (autorestart=true) starts it again with the new build.
+          php artisan inertia:stop-ssr || echo "inertia:stop-ssr reported an error, continuing."
