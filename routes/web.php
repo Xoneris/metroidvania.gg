@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use App\Services\GameSearchService;
 use App\Services\NewsFeedService;
 
 /*
@@ -556,7 +557,7 @@ Route::get('/AllGames', function () {
     ]);
 });
 
-Route::get('/search', function (Request $request) {
+Route::get('/search', function (Request $request, GameSearchService $gameSearch) {
 
     #Used by the search bar in the header. Needs at least 3 characters.
     $search = $request->query('q');
@@ -566,15 +567,7 @@ Route::get('/search', function (Request $request) {
         return response()->json([]);
     }
 
-    #Escape LIKE wildcards, so that % and _ are searched for literally.
-    $escapedSearch = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
-
-    $games = Games::select('id','name','slug')
-        ->whereRaw("name LIKE ? ESCAPE '!'", ["%{$escapedSearch}%"])
-        ->orderBy('name', 'ASC')
-        ->get();
-
-    return response()->json($games);
+    return response()->json($gameSearch->search($search));
 });
 
 Route::get('/steam-reviews', function () {

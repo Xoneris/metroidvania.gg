@@ -47,13 +47,54 @@ class SearchTest extends TestCase
         $this->getJson('/search?q[]=ori')->assertOk()->assertExactJson([]);
     }
 
-    public function test_wildcard_characters_are_matched_literally(): void
+    private function assertFinds(string $search, array $names): void
+    {
+        $found = $this->getJson('/search?q=' . urlencode($search))->assertOk()->json('*.name');
+        $this->assertSame($names, $found, "Search: {$search}");
+    }
+
+    public function test_punctuation_accents_and_word_order_do_not_matter(): void
+    {
+        $lotus = "B\u{014D}: Path of the Teal Lotus";
+        foreach (['Hollow Knight: Silksong', "Alwa's Legacy", 'Bio-Gun', 'B.I.O.T.A.', $lotus] as $i => $name) {
+            $this->addGame($name, "game-{$i}");
+        }
+
+        $this->assertFinds('hollow knight silksong', ['Hollow Knight: Silksong']);
+        $this->assertFinds('silksong hollow', ['Hollow Knight: Silksong']);
+        $this->assertFinds('knight:silk', ['Hollow Knight: Silksong']);
+        $this->assertFinds('alwas legacy', ["Alwa's Legacy"]);
+        $this->assertFinds("alwa\u{2019}s", ["Alwa's Legacy"]);
+        $this->assertFinds('bio gun', ['Bio-Gun']);
+        $this->assertFinds('biogun', ['Bio-Gun']);
+        $this->assertFinds('bio-gun', ['Bio-Gun']);
+        $this->assertFinds('biota', ['B.I.O.T.A.']);
+        $this->assertFinds('b.i.o.t.a', ['B.I.O.T.A.']);
+        $this->assertFinds('bo path', [$lotus]);
+        $this->assertFinds("b\u{014D}: path", [$lotus]);
+        $this->assertFinds('hollow lotus', []);
+    }
+
+    public function test_best_matches_come_first(): void
+    {
+        foreach (['Akatori', 'Tales of Ori', 'Ori and the Will of the Wisps', 'Minoria', 'Ori and the Blind Forest'] as $i => $name) {
+            $this->addGame($name, "game-{$i}");
+        }
+
+        $this->assertFinds('ori', [
+            'Ori and the Blind Forest',
+            'Ori and the Will of the Wisps',
+            'Tales of Ori',
+            'Akatori',
+            'Minoria',
+        ]);
+    }
+
+    public function test_a_search_of_only_symbols_finds_nothing(): void
     {
         $this->addGame('Ori', 'ori');
-        $this->addGame('100%!_Game', '100-game');
 
-        $this->getJson('/search?q=%25%25%25')->assertOk()->assertExactJson([]);
-        $this->getJson('/search?q=___')->assertOk()->assertExactJson([]);
-        $this->getJson('/search?q=' . urlencode('%!_'))->assertOk()->assertJsonCount(1);
+        $this->assertFinds('%%%', []);
+        $this->assertFinds('___', []);
     }
 }
