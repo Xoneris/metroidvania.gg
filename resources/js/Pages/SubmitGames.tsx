@@ -26,7 +26,7 @@ export default function SubmitGame () {
     const oneTimePageThreeCheck = useRef<boolean>(false)
     const oneTimePageFourCheck = useRef<boolean>(false)
 
-    const { data, setData, post, processing, errors, setError } = useForm<GameData&{thumbnail:string}|any>({
+    const { data, setData, post, processing, errors, setError, clearErrors } = useForm<GameData&{thumbnail:string}|any>({
         name: '',
         slug: '',
         developer: '',
@@ -76,13 +76,11 @@ export default function SubmitGame () {
             setFileName(fileUpload.name);
             setError("thumbnail","");
           } else {
+            e.target.value = ""
+            setData("thumbnail", "");
+            setFileName(undefined);
             setError("thumbnail", "Only .jpg, .jpeg, or .png files are allowed.");
           }
-
-
-        setData('thumbnail', e.target.files?.[0])
-        setError("thumbnail", "")
-                                
     }
 
     const checkAnswers = (page:number) => {
@@ -184,12 +182,14 @@ export default function SubmitGame () {
 
         post('/SubmitGames', {
             // data: data,
-            onFinish: () => {
+            onSuccess: () => {
                 setIsSubmitted(true)
+            },
+            // The name and the thumbnail, which the server checks, are on the first page
+            onError: () => {
+                setCurrentPage(1)
             }
         })
-
-        console.log(data)
     }
 
     return(
@@ -259,6 +259,7 @@ export default function SubmitGame () {
                                     className={`${errors.name !== "" ? errors.name !== undefined ? "border-red-600" : "border-black" : "border-black"} rounded-md` }
                                     value={data.name}
                                     onChange={(e) => {
+                                        clearErrors("slug");
                                         setData((data:GameData) => ({ ...data, name: e.target.value}));
                                         setData((data:GameData) => ({ ...data, 
                                             slug: e.target.value.replaceAll(" ","-")
@@ -266,12 +267,14 @@ export default function SubmitGame () {
                                                 .replaceAll("'","")
                                                 .replaceAll(".","")
                                                 .replaceAll("_","-")
+                                                .replaceAll("/","-")
+                                                .replaceAll("\\","-")
                                                 .toLowerCase()
                                         }));
                                     }}
                                     onBlur={(e) => e.target.value === "" ? setError("name", "Please enter the name of the game") : setError("name", "")} 
                                 />
-                                <span className="text-red-600">{errors.name}</span>
+                                <span className="text-red-600">{errors.name || errors.slug}</span>
 
                                 <label>Developer: *</label>
                                 <input 

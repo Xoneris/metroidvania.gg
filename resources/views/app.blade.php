@@ -4,7 +4,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
+        {{-- Not on a local server: it has no https, so form submissions would fail there --}}
+        @unless(app()->environment('local'))
         <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+        @endunless
 
         <meta name="keywords" content="metroid,castlevania,metroidvania,metroidvania.gg,hollow knight,silksong,ender lilies,ender magnolia,ori and the blind forest, ori and the will of the wisps,grime,aeterna noctis,prince of persia the lost crown">
         <meta name="author" content="Metroidvania.GG">
