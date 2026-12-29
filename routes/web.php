@@ -355,9 +355,11 @@ Route::get('/coming-soon', function () {
 
 Route::get('/2026', function () {
 
+    $today = date("Y-m-d");
+    
     $gamesReleasing2026 = Games::select('id','name','slug','release_date','release_window','early_access')
         ->where('release_window', 'LIKE', '%2026%')
-        ->orWhereBetween('release_date', ['2026-01-01','2026-12-31'])
+        ->orWhereBetween('release_date', [$today,'2026-12-31'])
         ->inRandomOrder() 
         ->get();
 
@@ -530,7 +532,7 @@ Route::get('/Xbox', function () {
 
     return Inertia::render('SinglePage', [
         'games' => $xboxGames,
-        'pagetitle' => 'Games on Xbox',
+        'pageTitle' => 'Games on Xbox',
         'pageDescription' => 'A list of Metroidvania games currently available on the Xbox store.',
     ]);
 });
