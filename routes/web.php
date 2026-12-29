@@ -866,7 +866,7 @@ Route::middleware(['auth'])->post('/Game/New', function (Request $request, NewsF
         if ($request["submittedGame"] !== true) {
 
             if ($request->file('thumbnail') !== null) {
-                $fileName = $request->input('slug') . '.' . $request->file('thumbnail')->getClientOriginalExtension();
+                $fileName = $request->input('slug') . '.jpg';
                 $path = $request->file('thumbnail')->storeAs('thumbnails', $fileName, 'public');
             } else if(isset($request->thumbnail_url)) {
 
