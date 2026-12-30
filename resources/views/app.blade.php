@@ -23,7 +23,8 @@
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
         <!-- Favicon -->
-        <link rel="icon" type="image/svg+xml" href="/assets/favicon.ico"/>
+        <link rel="icon" sizes="48x48" href="/assets/favicon.ico"/>
+        <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg"/>
 
         <!-- Scripts -->
         @routes
