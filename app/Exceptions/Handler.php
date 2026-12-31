@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Inertia\Inertia;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -26,5 +27,21 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+
+    /**
+     * Shows the site's own page for every address that doesn't exist.
+     */
+    public function render($request, Throwable $e)
+    {
+        $response = parent::render($request, $e);
+
+        if ($response->getStatusCode() !== 404 || $request->is('api/*') || $request->expectsJson()) {
+            return $response;
+        }
+
+        return Inertia::render('NotFound')
+            ->toResponse($request)
+            ->setStatusCode(404);
     }
 }

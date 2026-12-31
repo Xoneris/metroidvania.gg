@@ -10,14 +10,21 @@ import AdComponents from "@/Components/AdComponent";
 import useWindowSize from "@/hooks/useWindowSize";
 import GameThumbnail from "@/Components/GameThumbnails";
 import ClientOnly from "@/Components/ClientOnly";
+import StudioLinks from "@/Components/StudioLinks";
+import TrailerPlayer from "@/Components/TrailerPlayer";
+import { youtubeVideoId } from "@/Utils/youtubeVideoId";
 
 export default function GamePage ({
         singleGame, 
+        developers,
+        publishers,
         reviews, 
         discounts,
         similarGames,
     }:{
         singleGame:GameData, 
+        developers:string[],
+        publishers:string[],
         reviews:any, 
         discounts:Discounts
         similarGames:TGameThumbnail[]
@@ -25,6 +32,7 @@ export default function GamePage ({
 
     let currentDate = new Date().toJSON().slice(0, 10);
 
+    const trailerId = youtubeVideoId(singleGame.trailer)
     const { width, height } = useWindowSize()
     const [report, setReport] = useState<boolean>(false)
     const { props } = usePage()
@@ -74,20 +82,16 @@ export default function GamePage ({
 
                         <div className="flex flex-col gap-2 w-full lg:max-w-[460px]">
 
-                            <img src={'/storage/thumbnails/' + singleGame.slug + '.jpg'} alt={singleGame.name} className="max-w-[460px] w-full mx-auto rounded-xl border border-black"/>
+                            <img src={'/storage/thumbnails/' + singleGame.slug + '.jpg'} alt={singleGame.name} width={460} height={215} className="max-w-[460px] w-full mx-auto rounded-xl border border-black"/>
                             <h2 className="text-2xl">Details:</h2>
                             <ul className="pl-4">
                                 <li>
                                     <b>Developer: </b> 
-                                    <a href={`/developer/${singleGame.developer}`} className="text-mainOrange font-bold hover:underline">
-                                        {singleGame.developer}
-                                    </a>
+                                    <StudioLinks type="developer" names={developers} />
                                 </li>
                                 <li>
                                     <b>Publisher: </b> 
-                                    <a href={`/publisher/${singleGame.publisher}`} className="text-mainOrange font-bold hover:underline">
-                                        {singleGame.publisher}
-                                    </a>
+                                    <StudioLinks type="publisher" names={publishers} />
                                 </li>
                                 <li><b>Release: </b> 
                                     {
@@ -128,7 +132,7 @@ export default function GamePage ({
                             <hr className="bg-black w-full h-1"/>
 
                             { 
-                                singleGame.release_date && singleGame.release_date < currentDate 
+                                singleGame.release_date && singleGame.release_date <= currentDate && reviews.steam_reviews?.total_reviews > 0
                                 ? <>
                                     <h2 className="text-2xl">Reviews:</h2>
                                     <ul>
@@ -211,17 +215,7 @@ export default function GamePage ({
                         </ClientOnly>
 
                         <div className="w-full flex flex-col gap-2">
-                            {
-                                singleGame.trailer !== "0"
-                                ? <iframe title={singleGame.name} className="aspect-video w-full rounded-xl"
-                                src={"https://www.youtube.com/embed/"+singleGame.trailer}>
-                                </iframe>
-                                : <div className="w-full h-full border-black rounded-xl flex justify-center items-center border">
-                                    <span className="text-4xl">
-                                        Couldn't find a trailer :(
-                                    </span>
-                                </div>
-                            }
+                            <TrailerPlayer key={singleGame.slug} videoId={trailerId} title={singleGame.name} />
                             
                             <h2 className="text-2xl">Description:</h2>
                             <span className="pl-4">{singleGame.description}</span>
@@ -246,7 +240,7 @@ export default function GamePage ({
                                             <img 
                                                 src="/assets/icons/epic.png" 
                                                 className="w-8 transition-all hover:scale-125" 
-                                                alt="GoG Logo" 
+                                                alt="Epic Games Logo" 
                                             />
                                         </a>
                                     </li>) }
@@ -256,7 +250,7 @@ export default function GamePage ({
                                             <img 
                                                 src="/assets/icons/gog.png" 
                                                 className="w-8 transition-all hover:scale-125" 
-                                                alt="Epic Games Logo" 
+                                                alt="GoG Logo" 
                                             />
                                         </a>
                                     </li>) }
