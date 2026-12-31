@@ -21,15 +21,16 @@ export default function LayoutWithAdSidebars({
 
                 <div className="max-w-[1920px] m-auto flex">
 
-                    <ClientOnly>
-                        {
-                            width > 967
-                            ? <div className="sticky mt-0 top-0 max-h-[600px]">
-                                <AdComponents dataAdSlot="7056813920" adWidth="160px" adHeight="600px" />
-                            </div>
-                            : null 
-                        }
-                    </ClientOnly>
+                    {/* The sidebars keep their space before the ads load, so the page doesn't jump. */}
+                    <div className="hidden min-[968px]:block shrink-0 w-[192px] sticky mt-0 top-0 max-h-[600px]">
+                        <ClientOnly>
+                            {
+                                width > 967
+                                ? <AdComponents dataAdSlot="7056813920" adWidth="160px" adHeight="600px" />
+                                : null
+                            }
+                        </ClientOnly>
+                    </div>
 
                     <div className="flex flex-col w-full">
                         <ClientOnly>
@@ -46,15 +47,15 @@ export default function LayoutWithAdSidebars({
                         
                         {children}
                     </div>
-                    <ClientOnly>       
-                        {
-                            width > 1420
-                            ? <div className="sticky mt-0 top-0 max-h-[600px]">
-                                <AdComponents dataAdSlot="3817789955" adWidth="160px" adHeight="600px" />
-                            </div>
-                            : null
-                        }
-                    </ClientOnly> 
+                    <div className="hidden min-[1421px]:block shrink-0 w-[192px] sticky mt-0 top-0 max-h-[600px]">
+                        <ClientOnly>
+                            {
+                                width > 1420
+                                ? <AdComponents dataAdSlot="3817789955" adWidth="160px" adHeight="600px" />
+                                : null
+                            }
+                        </ClientOnly>
+                    </div> 
                     
                 </div>
 

@@ -19,9 +19,11 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use App\Services\GameSearchService;
 use App\Services\NewsFeedService;
+use App\Services\StudioNames;
 
 /*
 |--------------------------------------------------------------------------
@@ -947,6 +949,17 @@ Route::get('/Game/{slug}', function ($slug) {
     
     $singleGame = Games::where('slug', $slug)->first();
 
+    if (!$singleGame) {
+        # Slugs are always lowercase, so /Game/Well-Dweller belongs to /Game/well-dweller
+        $lowercaseSlug = Str::lower($slug);
+
+        if ($lowercaseSlug !== $slug && Games::where('slug', $lowercaseSlug)->exists()) {
+            return redirect('/Game/' . $lowercaseSlug, 301);
+        }
+
+        abort(404);
+    }
+
     $similarGames = Games::select('id','name','slug','release_date','release_window','early_access')
         ->skip(0)
         ->take(4)
@@ -966,6 +979,8 @@ Route::get('/Game/{slug}', function ($slug) {
 
     return Inertia::render('GamePage', [
         'singleGame' => $singleGame,
+        'developers' => StudioNames::split($singleGame->developer),
+        'publishers' => StudioNames::split($singleGame->publisher),
         'reviews' => $reviews,
         'discounts' => $discounts,
         'similarGames' => $similarGames,
@@ -974,27 +989,25 @@ Route::get('/Game/{slug}', function ($slug) {
 
 Route::get('/developer/{developer}', function ($developer) {
     
-    $games = Games::select('id','name','slug','release_date','release_window','early_access')
-        ->where('developer', $developer)
-        ->get();
+    $games = StudioNames::gamesBy('developer', $developer);
+    $names = implode(', ', StudioNames::split($developer));
 
     return Inertia::render('SinglePage', [
         'games' => $games,
-        'pageTitle' => 'Games developed by '. $developer,
-        'pageDescription' => 'A list of Metroidvania games developed by.'. $developer,
+        'pageTitle' => 'Games developed by '. $names,
+        'pageDescription' => 'A list of Metroidvania games developed by '. $names,
     ]);
 });
 
 Route::get('/publisher/{publisher}', function ($publisher) {
     
-    $games = Games::select('id','name','slug','release_date','release_window','early_access')
-        ->where('publisher', $publisher)
-        ->get();
+    $games = StudioNames::gamesBy('publisher', $publisher);
+    $names = implode(', ', StudioNames::split($publisher));
 
     return Inertia::render('SinglePage', [
         'games' => $games,
-        'pageTitle' => 'Games published by '. $publisher,
-        'pageDescription' => 'A list of Metroidvania games published by.'. $publisher,
+        'pageTitle' => 'Games published by '. $names,
+        'pageDescription' => 'A list of Metroidvania games published by '. $names,
     ]);
 });
 
