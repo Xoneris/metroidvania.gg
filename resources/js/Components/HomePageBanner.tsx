@@ -1,5 +1,7 @@
 import { THomeBannerSectionGames,TNews } from "@/types";
 import { replaceMonthWithName } from "@/Utils/replaceMonthWithName";
+import { youtubeVideoId } from "@/Utils/youtubeVideoId";
+import TrailerPlayer from "@/Components/TrailerPlayer";
 import { Link } from "@inertiajs/react";
 import useWindowSize from "@/hooks/useWindowSize";
 import { useEffect } from "react";
@@ -32,12 +34,13 @@ export default function HomePageBanner({games, newsfeed}:{games:THomeBannerSecti
             <div className="flex flex-col lg:flex-row max-w-[1600px] m-auto rounded-2xl border border-mainOrange shadow-homePageHeroShadow">
 
                 <div className="w-full lg:w-3/5 flex flex-col justify-center border-r-none lg:border-r border-mainOrange relative">
-                    <div className="absolute top-0 right-0 bg-black/70 p-2 rounded-bl-lg rounded-tr-lg lg:rounded-tr-none text-sm lg:text-xl border-l border-b border-mainOrange text-white transition-all group-hover:text-mainOrange">Latest Release</div>
-                    <iframe 
-                        className="w-full h-auto border border-transparent aspect-video rounded-tl-2xl rounded-tr-lg lg:rounded-tr-none"
-                        title="Hero-Trailer"
-                        src={"https://www.youtube.com/embed/" + games[0]?.trailer}>
-                    </iframe>
+                    <div className="absolute top-0 right-0 z-10 bg-black/70 p-2 rounded-bl-lg rounded-tr-lg lg:rounded-tr-none text-sm lg:text-xl border-l border-b border-mainOrange text-white transition-all group-hover:text-mainOrange">Latest Release</div>
+                    <TrailerPlayer
+                        key={games[0]?.slug}
+                        videoId={youtubeVideoId(games[0]?.trailer)}
+                        title={games[0]?.name}
+                        rounding="rounded-tl-2xl rounded-tr-lg lg:rounded-tr-none"
+                    />
 
                     <div className="flex border-t border-mainOrange rounded-bl-none lg:rounded-bl-2xl">
                         <div className="w-full relative overflow-hidden lg:border-r border-mainOrange rounded-br-none lg:rounded-bl-none group hover:cursor-pointer">
