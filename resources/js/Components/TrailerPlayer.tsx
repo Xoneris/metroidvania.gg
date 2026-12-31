@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 
 // Shows only the preview image at first, because the YouTube player is a very large download.
-export default function TrailerPlayer({videoId, title}:{videoId:string|null, title:string}) {
+export default function TrailerPlayer({
+        videoId, 
+        title, 
+        rounding = "rounded-xl",
+    }:{
+        videoId:string|null, 
+        title:string, 
+        rounding?:string,
+}) {
 
     const [isPlaying, setIsPlaying] = useState<boolean>(false)
     const [image, setImage] = useState<"maxresdefault"|"hqdefault"|"none">(videoId ? "maxresdefault" : "none")
@@ -21,7 +29,7 @@ export default function TrailerPlayer({videoId, title}:{videoId:string|null, tit
 
     if (image === "none") {
         return (
-            <div className="w-full aspect-video border-black rounded-xl flex justify-center items-center text-center border">
+            <div className={`w-full aspect-video border-black flex justify-center items-center text-center border ${rounding}`}>
                 <span className="text-4xl">
                     Couldn't find a trailer :(
                 </span>
@@ -33,7 +41,7 @@ export default function TrailerPlayer({videoId, title}:{videoId:string|null, tit
         return (
             <iframe
                 title={title + " trailer"}
-                className="aspect-video w-full rounded-xl"
+                className={`aspect-video w-full ${rounding}`}
                 src={"https://www.youtube.com/embed/" + videoId + "?autoplay=1"}
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
@@ -47,7 +55,7 @@ export default function TrailerPlayer({videoId, title}:{videoId:string|null, tit
             type="button"
             onClick={() => setIsPlaying(true)}
             aria-label={"Play the " + title + " trailer"}
-            className="group relative block aspect-video w-full rounded-xl overflow-hidden bg-black"
+            className={`group relative block aspect-video w-full overflow-hidden bg-black ${rounding}`}
         >
             <img
                 ref={imageRef}
