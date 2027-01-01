@@ -20,8 +20,8 @@ export default function Home(
         gamesWithDemos,
         earlyAccessGames,
         upcomingKickstarterGames,
-        releasingIn2026,
-        releasingIn2027,
+        releasingInCurrentYear,
+        releasingInNextYear,
         releasingInTBD,
         lastAddedGames,
     }:{ 
@@ -36,8 +36,8 @@ export default function Home(
         gamesWithDemos: TGameThumbnail[],
         earlyAccessGames: TGameThumbnail[],  
         upcomingKickstarterGames: TGameThumbnail[],
-        releasingIn2026: TGameThumbnail[],
-        releasingIn2027: TGameThumbnail[],
+        releasingInCurrentYear: TGameThumbnail[],
+        releasingInNextYear: TGameThumbnail[],
         releasingInTBD: TGameThumbnail[],
         lastAddedGames: TGameThumbnail[],
     }
@@ -45,6 +45,7 @@ export default function Home(
 ) {
 
     const { width, height } = useWindowSize();
+    const currentYear = new Date().getFullYear();
 
     return (
         <>
@@ -176,14 +177,14 @@ export default function Home(
                         </ClientOnly>
 
                         <HomePageSection 
-                            title="Releasing in 2026"
-                            games={releasingIn2026}
+                            title={`Releasing in ${currentYear}`}
+                            games={releasingInCurrentYear}
                             viewAll={"/2026"}
                         />
 
                         <HomePageSection 
-                            title="Releasing in 2027"
-                            games={releasingIn2027}
+                            title={`Releasing in ${currentYear+1}`}
+                            games={releasingInNextYear}
                             viewAll={"/2027"}
                         />
 

@@ -246,20 +246,22 @@ Route::get('/', function (Request $request, NewsFeedService $news) {
         ->inRandomOrder()
         ->get();
 
-    #5 random Games releasing in 2026.
+    #5 random Games releasing this year.
+    $current_year = now()->year;
     $tomorrow = date("Y-m-d",strtotime("tomorrow"));
-    $gamesReleasing2026 = Games::select('id','name','slug','release_date','release_window','early_access')
-        ->where('release_window', 'LIKE', '%2026%')
+    $gamesReleasingCurrentYear = Games::select('id','name','slug','release_date','release_window','early_access')
+        ->where('release_window', 'LIKE', '%'.$current_year.'%')
         ->orWhereBetween('release_date', [$tomorrow,'2026-12-31'])
         ->skip(0)
         ->take(5)
         ->inRandomOrder() 
         ->get();
 
-    #5 random Games releasing in 2027.
-    $gamesReleasing2027 = Games::select('id','name','slug','release_date','release_window','early_access')
-        ->where('release_window', 'LIKE', '%2027%')
-        ->orWhereBetween('release_date', ['2027-01-01','2027-12-31'])
+    #5 random Games releasing next year.
+    $next_year = now()->year + 1;
+    $gamesReleasingNextYear = Games::select('id','name','slug','release_date','release_window','early_access')
+        ->where('release_window', 'LIKE', '%'.$next_year.'%')
+        ->orWhereBetween('release_date', [$next_year.'-01-01',$next_year.'-12-31'])
         ->skip(0)
         ->take(5)
         ->inRandomOrder() 
@@ -302,8 +304,8 @@ Route::get('/', function (Request $request, NewsFeedService $news) {
         'gamesWithDemos' => $gamesWithDemos,
         'earlyAccessGames' => $earlyAccessGames,
         'upcomingKickstarterGames' => $upcomingKickstarters,
-        'releasingIn2026' => $gamesReleasing2026,
-        'releasingIn2027' => $gamesReleasing2027,
+        'releasingInCurrentYear' => $gamesReleasingCurrentYear,
+        'releasingInNextYear' => $gamesReleasingNextYear,
         'releasingInTBD' => $gamesReleasingTBD,
         'lastAddedGames' => $lastAddedGames,
         'canLogin' => Route::has('login'),
@@ -325,52 +327,32 @@ Route::get('/coming-soon', function () {
     ]);
 });
 
-// Route::get('/2024', function () {
+Route::get('/{year}', function (string $year) {
 
-//     $tomorrow = date("Y-m-d",strtotime("tomorrow"));
-//     $gamesReleasing2024 = Games::where('release_window', 'LIKE', '%2024%')
-//         ->orWhereBetween('release_date', [$tomorrow,'2024-12-31'])
-//         ->inRandomOrder() 
-//         ->get();
+    $current_year = now()->year;
 
-//     return Inertia::render('SinglePage', [
-//         'games' => $gamesReleasing2024,
-//         'title' => 'Releasing in 2024',
-//     ]);
-// });
+    if ($year < $current_year) {
+        abort(404);
+    } else if ($current_year == $year){
+        $start = date("Y-m-d",strtotime("tomorrow"));
+    } else {
+        $start = $year.'-01-01';
+    }
 
-// Route::get('/2025', function () {
-
-//     $tomorrow = date("Y-m-d",strtotime("tomorrow"));
-//     $gamesReleasing2025 = Games::select('id','name','slug','release_date','release_window','early_access')
-//         ->where('release_window', 'LIKE', '%2025%')
-//         ->orWhereBetween('release_date', [$tomorrow,'2025-12-31'])
-//         ->inRandomOrder() 
-//         ->get();
-
-//     return Inertia::render('SinglePage', [
-//         'games' => $gamesReleasing2025,
-//         'pageTitle' => 'Releasing in 2025',
-//         'pageDescription' => 'A list of Metroidvania games in development set to release somewhere in 2025.',
-//     ]);
-// });
-
-Route::get('/2026', function () {
-
-    $today = date("Y-m-d");
-    
-    $gamesReleasing2026 = Games::select('id','name','slug','release_date','release_window','early_access')
-        ->where('release_window', 'LIKE', '%2026%')
-        ->orWhereBetween('release_date', [$today,'2026-12-31'])
+    $games = Games::select('id','name','slug','release_date','release_window','early_access')
+        ->where('release_window', 'LIKE', '%'.$year.'%')
+        ->orWhereBetween('release_date', [$start,'2026-12-31'])
         ->inRandomOrder() 
         ->get();
 
+    abort_if($games->isEmpty(), 404);
+
     return Inertia::render('SinglePage', [
-        'games' => $gamesReleasing2026,
-        'pageTitle' => 'Releasing in 2026',
-        'pageDescription' => 'A list of Metroidvania games in development set to release somewhere in 2026.',
+        'games' => $games,
+        'pageTitle' => 'Releasing in '.$year,
+        'pageDescription' => 'A list of Metroidvania games in development set to release somewhere in '.$year.'.',
     ]);
-});
+})->where('year', '20[0-9]{2}');
 
 Route::get('/2027', function () {
 

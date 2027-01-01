@@ -7,6 +7,7 @@ import MobileNav from "./Navigation/MobileNav";
 export default function Navigation() {
 
     const { url } = usePage()
+    const currentYear = new Date().getFullYear();
 
     return (
         <>
@@ -23,8 +24,8 @@ export default function Navigation() {
                     dropdownItems={[
                         {destination: "/coming-soon", name: "Coming Soon"},
                         {destination: "/most-wanted", name: "Most Wanted"},
-                        {destination: "/2026", name: "2026"},
-                        {destination: "/2027", name: "2027"},
+                        {destination: `/${currentYear}`, name: `${currentYear}`},
+                        {destination: `/${currentYear+1}`, name: `${currentYear+1}`},
                         {destination: "/TBD", name: "TBD"},
                         {destination: "/EarlyAccess", name: "Early Access"},
                         {destination: "/UpcomingKickstarters", name: "Upcoming Kickstarters"},
