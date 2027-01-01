@@ -1,4 +1,17 @@
-import { useEffect, useState } from "react";
+import { usePage } from "@inertiajs/react";
+import axios from "axios";
+import { useEffect, useRef, useState } from "react";
+
+const pageTypes: Record<string, "home"|"game"|"list"> = {
+    Home: "home",
+    GamePage: "game",
+    SinglePage: "list",
+    AllGames: "list",
+    Released: "list",
+    MostWanted: "list",
+    SteamSale: "list",
+    GoGSale: "list",
+}
 
 export default function AdComponents({ 
         dataAdSlot, adWidth, adHeight, isManagedAdSlot = true
@@ -26,6 +39,10 @@ export default function AdComponents({
         media: "",
         link: "",
     })
+
+    const pageType = pageTypes[usePage().component] ?? "other"
+    const managedAdRef = useRef<HTMLDivElement>(null)
+    const googleAdRef = useRef<HTMLModElement>(null)
 
     const openInNewTab = (href:string) => {
         const a = document.createElement('a')
@@ -68,6 +85,51 @@ export default function AdComponents({
 
     },[]);
 
+    // Counts a view once at least half of the managed ad was on screen for one second.
+    useEffect(() => {
+
+        const managedAd = managedAdRef.current
+
+        if (!managedAd || !managedContent.id) return
+
+        let isOnScreen = false
+        let timer: number|undefined
+
+        const countView = () => {
+
+            // A Google ad covers the managed ad, so nobody sees it.
+            if (googleAdRef.current?.dataset.adStatus === "filled") return
+
+            stop()
+            axios.post(`/managed-content/${managedContent.id}/seen`, { page_type: pageType })
+                .catch(() => {})
+        }
+
+        const restartTimer = () => {
+            window.clearTimeout(timer)
+            if (isOnScreen && !document.hidden) {
+                timer = window.setTimeout(countView, 1000)
+            }
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            isOnScreen = entries[entries.length - 1].intersectionRatio >= 0.5
+            restartTimer()
+        }, { threshold: 0.5 })
+
+        const stop = () => {
+            window.clearTimeout(timer)
+            observer.disconnect()
+            document.removeEventListener("visibilitychange", restartTimer)
+        }
+
+        observer.observe(managedAd)
+        document.addEventListener("visibilitychange", restartTimer)
+
+        return stop
+
+    },[managedContent.id]);
+
     return (
 
         <div className={`relative ${adHeight === "600px" ? "m-4 w-[calc(100%-32px)]" : "my-4 w-full" } flex justify-center items-center grow`} style={{minWidth: adWidth, minHeight: adHeight}}>
@@ -83,6 +145,7 @@ export default function AdComponents({
                     }}
                 >
                     <div 
+                        ref={managedAdRef}
                         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex justify-center items-center rounded-lg border hover:cursor-pointer" 
                         style={{
                             minWidth:adWidth, 
@@ -103,6 +166,7 @@ export default function AdComponents({
             }
 
             <ins className="adsbygoogle"
+                ref={googleAdRef}
                 style={{display:"inline-block", width:adWidth, height:adHeight}}
                 data-ad-client="ca-pub-7981802089975633"
                 data-ad-slot={dataAdSlot}

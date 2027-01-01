@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ManagedAds;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
@@ -75,5 +76,41 @@ class ManagedAdsController extends Controller
     {
         $ad = ManagedAds::findOrFail($id);
         $ad->delete();
+    }
+
+    public function recordView(Request $request, string $id)
+    {
+        $validated = $request->validate([
+            'page_type' => 'required|in:home,game,list,other',
+        ]);
+
+        $ad = ManagedAds::findOrFail($id);
+
+        if ($request->user() || $this->isBot($request)) {
+            return response()->noContent();
+        }
+
+        # Creates today's row for this ad and page type, or adds 1 to it.
+        DB::table('managed_ad_daily_stats')->upsert(
+            [[
+                'managed_ad_id' => $ad->id,
+                'date' => today()->toDateString(),
+                'page_type' => $validated['page_type'],
+                'views' => 1,
+            ]],
+            ['managed_ad_id', 'date', 'page_type'],
+            ['views' => DB::raw('views + 1')]
+        );
+
+        return response()->noContent();
+    }
+
+    private function isBot(Request $request): bool
+    {
+        $userAgent = $request->userAgent();
+
+        # Cubot is a phone brand, not a bot.
+        return !$userAgent
+            || preg_match('/(?<!cu)bot|crawl|spider|slurp|headless|lighthouse/i', $userAgent) === 1;
     }
 }

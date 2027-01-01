@@ -983,4 +983,7 @@ Route::get('/managed-content/{ad_id}', function ($ad_id) {
 
 });
 
+Route::post('/managed-content/{ad_id}/seen', [ManagedAdsController::class, 'recordView'])
+    ->middleware('throttle:60,1,managed-content-seen');
+
 require __DIR__.'/auth.php';
