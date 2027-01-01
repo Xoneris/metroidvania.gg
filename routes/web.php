@@ -267,15 +267,6 @@ Route::get('/', function (Request $request, NewsFeedService $news) {
         ->inRandomOrder() 
         ->get();
 
-    #5 random Games releasing in 2028.
-    $gamesReleasing2028 = Games::select('id','name','slug','release_date','release_window','early_access')
-        ->where('release_window', 'LIKE', '%2028%')
-        ->orWhereBetween('release_date', ['2028-01-01','2028-12-31'])
-        ->skip(0)
-        ->take(5)
-        ->inRandomOrder() 
-        ->get();
-
     #5 random Games releasing in TBD.
     $gamesReleasingTBD = Games::select('id','name','slug','release_date','release_window','early_access')
         ->where('release_window', 'TBD')
@@ -331,7 +322,7 @@ Route::get('/{year}', function (string $year) {
 
     $current_year = now()->year;
 
-    if ($year == $year - 1) {
+    if ($year == $current_year - 1) {
         return redirect('/' . $current_year);
     } else if ($year < $current_year) {
         abort(404);
@@ -355,21 +346,6 @@ Route::get('/{year}', function (string $year) {
         'pageDescription' => 'A list of Metroidvania games in development set to release somewhere in '.$year.'.',
     ]);
 })->where('year', '20[0-9]{2}');
-
-Route::get('/2027', function () {
-
-    $gamesReleasing2027 = Games::select('id','name','slug','release_date','release_window','early_access')
-        ->where('release_window', 'LIKE', '%2027%')
-        ->orWhereBetween('release_date', ['2027-01-01','2027-12-31'])
-        ->inRandomOrder() 
-        ->get();
-
-    return Inertia::render('SinglePage', [
-        'games' => $gamesReleasing2027,
-        'pageTitle' => 'Releasing in 2027',
-        'pageDescription' => 'A list of Metroidvania games in development set to release somewhere in 2027.',
-    ]);
-});
 
 Route::get('/TBD', function () {
 
