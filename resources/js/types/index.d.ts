@@ -90,6 +90,7 @@ export interface TAd {
     priority:"normal|high|very high",
     link:string,
     clickedAmount:number,
+    views:number,
 }
 
 export interface TNews {

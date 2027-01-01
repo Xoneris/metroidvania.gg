@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ManagedAds;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ManagedAdViewTest extends TestCase
@@ -90,5 +91,27 @@ class ManagedAdViewTest extends TestCase
         $this->recordView($ad->id, 'something')->assertUnprocessable();
 
         $this->assertDatabaseCount('managed_ad_daily_stats', 0);
+    }
+
+    public function test_the_ad_manager_shows_total_views_and_clicks(): void
+    {
+        $ad = $this->addAd();
+        $ad->update(['clickedAmount' => 7]);
+        $this->addAd();
+
+        $this->travelTo('2027-01-31 12:00:00');
+        $this->recordView($ad->id);
+        $this->recordView($ad->id, 'list');
+        $this->travelTo('2027-02-01 12:00:00');
+        $this->recordView($ad->id);
+
+        $this->actingAs(User::factory()->create())
+            ->get('/Dashboard/ad-manager')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('ads.0.views', 3)
+                ->where('ads.0.clickedAmount', 7)
+                ->where('ads.1.views', 0)
+                ->where('ads.1.clickedAmount', 0)
+            );
     }
 }

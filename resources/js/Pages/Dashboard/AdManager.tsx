@@ -74,7 +74,8 @@ export default function AdManager ({ads}:{ads:TAd[]}) {
                                 <td>Status</td>
                                 <td>Priority</td>
                                 <td>Link</td>
-                                <td>Clicked</td>
+                                <td>Views (total)</td>
+                                <td>Clicks (total)</td>
                                 <td>Action</td>
                             </tr>
                         </thead>
@@ -88,6 +89,7 @@ export default function AdManager ({ads}:{ads:TAd[]}) {
                                     <td>{ad.status}</td>
                                     <td>{ad.priority}</td>
                                     <td>{ad.link}</td>
+                                    <td>{ad.views}</td>
                                     <td>{ad.clickedAmount}</td>
                                     <td className="flex gap-2">
                                         <button

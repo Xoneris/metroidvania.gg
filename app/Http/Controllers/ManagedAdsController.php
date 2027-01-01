@@ -12,7 +12,13 @@ class ManagedAdsController extends Controller
 {
     public function index() 
     {
-        $ads = ManagedAds::all();
+        $totalViews = DB::table('managed_ad_daily_stats')
+            ->selectRaw('COALESCE(SUM(views), 0)')
+            ->whereColumn('managed_ad_id', 'managed_ads.id');
+
+        $ads = ManagedAds::select('managed_ads.*')
+            ->selectSub($totalViews, 'views')
+            ->get();
 
         return Inertia::render('Dashboard/AdManager', [
             'ads' => $ads,
