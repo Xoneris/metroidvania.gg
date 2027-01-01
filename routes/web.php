@@ -251,7 +251,7 @@ Route::get('/', function (Request $request, NewsFeedService $news) {
     $tomorrow = date("Y-m-d",strtotime("tomorrow"));
     $gamesReleasingCurrentYear = Games::select('id','name','slug','release_date','release_window','early_access')
         ->where('release_window', 'LIKE', '%'.$current_year.'%')
-        ->orWhereBetween('release_date', [$tomorrow,'2026-12-31'])
+        ->orWhereBetween('release_date', [$tomorrow,$current_year.'-12-31'])
         ->skip(0)
         ->take(5)
         ->inRandomOrder() 
@@ -331,7 +331,9 @@ Route::get('/{year}', function (string $year) {
 
     $current_year = now()->year;
 
-    if ($year < $current_year) {
+    if ($year == $year - 1) {
+        return redirect('/' . $current_year);
+    } else if ($year < $current_year) {
         abort(404);
     } else if ($current_year == $year){
         $start = date("Y-m-d",strtotime("tomorrow"));
@@ -341,7 +343,7 @@ Route::get('/{year}', function (string $year) {
 
     $games = Games::select('id','name','slug','release_date','release_window','early_access')
         ->where('release_window', 'LIKE', '%'.$year.'%')
-        ->orWhereBetween('release_date', [$start,'2026-12-31'])
+        ->orWhereBetween('release_date', [$start,$year.'-12-31'])
         ->inRandomOrder() 
         ->get();
 

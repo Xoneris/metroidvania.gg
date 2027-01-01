@@ -179,13 +179,13 @@ export default function Home(
                         <HomePageSection 
                             title={`Releasing in ${currentYear}`}
                             games={releasingInCurrentYear}
-                            viewAll={"/2026"}
+                            viewAll={`/${currentYear}`}
                         />
 
                         <HomePageSection 
                             title={`Releasing in ${currentYear+1}`}
                             games={releasingInNextYear}
-                            viewAll={"/2027"}
+                            viewAll={`/${currentYear+1}`}
                         />
 
                         <ClientOnly>

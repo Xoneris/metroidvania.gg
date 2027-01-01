@@ -6,6 +6,7 @@ export default function MobileNav() {
 
     const [isOpen, setIsOpen] = useState<boolean>(false)
     const { url } = usePage()
+    const currentYear = new Date().getFullYear();
 
     return (
         <>
@@ -59,22 +60,16 @@ export default function MobileNav() {
                             destination={"/most-wanted"}
                             name={"Most Wanted"}
                         />
-                        
-                        {/* <MobileNavLink 
-                            currentUrl={url}
-                            destination={"/2025"}
-                            name={"2025"}
-                        /> */}
 
                         <MobileNavLink 
                             currentUrl={url}
-                            destination={"/2026"}
-                            name={"2026"}
+                            destination={`/${currentYear}`}
+                            name={`${currentYear}`}
                         />
                         <MobileNavLink 
                             currentUrl={url}
-                            destination={"/2027"}
-                            name={"2027"}
+                            destination={`/${currentYear+1}`}
+                            name={`${currentYear+1}`}
                         />
                         <MobileNavLink 
                             currentUrl={url}
