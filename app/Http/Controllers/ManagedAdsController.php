@@ -6,10 +6,13 @@ use App\Models\ManagedAds;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class ManagedAdsController extends Controller
 {
+    private const PAGE_TYPES = ['home', 'game', 'list', 'other'];
+
     public function index() 
     {
         $totalViews = DB::table('managed_ad_daily_stats')
@@ -87,28 +90,54 @@ class ManagedAdsController extends Controller
     public function recordView(Request $request, string $id)
     {
         $validated = $request->validate([
-            'page_type' => 'required|in:home,game,list,other',
+            'page_type' => ['required', Rule::in(self::PAGE_TYPES)],
         ]);
 
         $ad = ManagedAds::findOrFail($id);
 
-        if ($request->user() || $this->isBot($request)) {
-            return response()->noContent();
+        if ($this->shouldCount($request)) {
+            $this->addToDailyStats($ad, $validated['page_type'], 'views');
         }
 
-        # Creates today's row for this ad and page type, or adds 1 to it.
+        return response()->noContent();
+    }
+
+    public function recordClick(Request $request, string $id)
+    {
+        $ad = ManagedAds::findOrFail($id);
+
+        if ($this->shouldCount($request)) {
+
+            # An unknown page type must not stop the visitor from reaching the link.
+            $pageType = $request->query('page_type');
+            $pageType = in_array($pageType, self::PAGE_TYPES, true) ? $pageType : 'other';
+
+            $ad->increment('clickedAmount');
+            $this->addToDailyStats($ad, $pageType, 'clicks');
+        }
+
+        return redirect()->away($ad->link);
+    }
+
+    # Creates today's row for this ad and page type, or adds 1 to it.
+    private function addToDailyStats(ManagedAds $ad, string $pageType, string $column): void
+    {
         DB::table('managed_ad_daily_stats')->upsert(
             [[
                 'managed_ad_id' => $ad->id,
                 'date' => today()->toDateString(),
-                'page_type' => $validated['page_type'],
-                'views' => 1,
+                'page_type' => $pageType,
+                $column => 1,
             ]],
             ['managed_ad_id', 'date', 'page_type'],
-            ['views' => DB::raw('views + 1')]
+            [$column => DB::raw("$column + 1")]
         );
+    }
 
-        return response()->noContent();
+    # Logged-in visits and bots don't count.
+    private function shouldCount(Request $request): bool
+    {
+        return !$request->user() && !$this->isBot($request);
     }
 
     private function isBot(Request $request): bool

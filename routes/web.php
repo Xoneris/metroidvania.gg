@@ -6,7 +6,6 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SubmitGamesController;
 use App\Http\Controllers\ManagedAdsController;
 use App\Models\Games;
-use App\Models\ManagedAds;
 use App\Models\Reports;
 use App\Models\SubmitGames;
 use App\Models\User;
@@ -971,17 +970,7 @@ Route::get('/publisher/{publisher}', function ($publisher) {
     ]);
 });
 
-Route::get('/managed-content/{ad_id}', function ($ad_id) {
-
-    $ad = ManagedAds::find($ad_id);
-    if (!$ad) {
-        abort(404);
-    }
-
-    $ad->increment('clickedAmount');
-    return redirect()->away($ad->link);
-
-});
+Route::get('/managed-content/{ad_id}', [ManagedAdsController::class, 'recordClick']);
 
 Route::post('/managed-content/{ad_id}/seen', [ManagedAdsController::class, 'recordView'])
     ->middleware('throttle:60,1,managed-content-seen');

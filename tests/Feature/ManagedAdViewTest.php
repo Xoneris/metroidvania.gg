@@ -114,4 +114,37 @@ class ManagedAdViewTest extends TestCase
                 ->where('ads.1.clickedAmount', 0)
             );
     }
+
+    public function test_clicks_are_added_to_the_total_and_the_day(): void
+    {
+        $ad = $this->addAd();
+        $this->withHeader('User-Agent', self::BROWSER);
+
+        $this->travelTo('2027-01-31 12:00:00');
+        $this->recordView($ad->id);
+        $this->get("/managed-content/{$ad->id}?page_type=home")->assertRedirect('https://example.com');
+        $this->get("/managed-content/{$ad->id}?page_type=home")->assertRedirect('https://example.com');
+
+        $this->travelTo('2027-02-01 12:00:00');
+        $this->get("/managed-content/{$ad->id}?page_type=something")->assertRedirect('https://example.com');
+        $this->get("/managed-content/{$ad->id}")->assertRedirect('https://example.com');
+
+        $this->assertSame(4, $ad->refresh()->clickedAmount);
+        $this->assertDatabaseCount('managed_ad_daily_stats', 2);
+        $this->assertDatabaseHas('managed_ad_daily_stats', ['date' => '2027-01-31', 'page_type' => 'home', 'views' => 1, 'clicks' => 2]);
+        $this->assertDatabaseHas('managed_ad_daily_stats', ['date' => '2027-02-01', 'page_type' => 'other', 'views' => 0, 'clicks' => 2]);
+    }
+
+    public function test_clicks_by_bots_and_logged_in_users_only_redirect(): void
+    {
+        $ad = $this->addAd();
+
+        $this->withHeader('User-Agent', 'Googlebot/2.1')
+            ->get("/managed-content/{$ad->id}?page_type=home")->assertRedirect('https://example.com');
+        $this->actingAs(User::factory()->create())->withHeader('User-Agent', self::BROWSER)
+            ->get("/managed-content/{$ad->id}?page_type=home")->assertRedirect('https://example.com');
+
+        $this->assertSame(0, $ad->refresh()->clickedAmount);
+        $this->assertDatabaseCount('managed_ad_daily_stats', 0);
+    }
 }

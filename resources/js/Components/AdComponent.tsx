@@ -141,7 +141,7 @@ export default function AdComponents({
                     href={managedContent?.link}
                     onClick={(e) => {
                         e.preventDefault()
-                        openInNewTab(`/managed-content/${managedContent?.id}`)
+                        openInNewTab(`/managed-content/${managedContent?.id}?page_type=${pageType}`)
                     }}
                 >
                     <div 
